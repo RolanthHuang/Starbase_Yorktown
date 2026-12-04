@@ -125,7 +125,7 @@ function buildOuterSpace(scene) {
   const nebulaMat = new THREE.MeshBasicMaterial({
     color: 0x071123, side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false,
   });
-  new THREE.TextureLoader().load(new URL('../../assets/nebula.jpg', import.meta.url).href, (texture) => {
+  new THREE.TextureLoader().load(new URL('./assets/nebula.jpg', document.baseURI).href, (texture) => {
     texture.colorSpace = THREE.SRGBColorSpace;
     nebulaMat.map = texture;
     nebulaMat.color.setHex(0xffffff);

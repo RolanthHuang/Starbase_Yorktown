@@ -1,6 +1,6 @@
 # Starbase Yorktown · Snowflake Sanctuary
 
-[開啟即時 3D 星港](https://rolanthhuang.github.io/Starbase_Yorktown/)
+[開啟即時 3D 星港](https://rolanthhuang.github.io/Starbase_Yorktown/index.html?view=snowflake)
 
 以「Like a snowflake floating in space」為設計主題的可探索星球港。三條不同重力方向的環城容納 **810 棟建築**，包含 11 類地標與 9 類新街廓。180 個晶體面板之間有 270 條結構接縫、6 個外部泊口、8 組外掛能源與散熱模組，以及 288 個環臂結構跨間。
 
@@ -13,7 +13,7 @@
 | F / R | 自由滑行 / 對齊最近環臂 |
 | H | 隱藏或顯示介面 |
 
-拖曳旋轉視角，滾輪拉近或拉遠。自由滑行用 WASD 移動、Space/C 升降。自動畫質依幀時間調整渲染解析度與近景細節。極致畫質保留較遠的幾何細節，流暢畫質使用較低的渲染負荷。實際幀率取決於瀏覽器、視窗和圖形硬體。
+拖曳旋轉視角，滾輪拉近或拉遠。自由滑行用 WASD 移動、Space/C 升降。自動畫質依瀏覽器更新頻率與實際幀時間調整渲染解析度和近景細節。極致畫質保留較遠的幾何細節，流暢畫質使用較低的渲染負荷。實際幀率取決於瀏覽器、視窗和圖形硬體。
 
 ## 本機執行
 
@@ -21,7 +21,7 @@
 python3 -m http.server 8000
 ```
 
-開啟 [http://localhost:8000](http://localhost:8000)。網站使用 WebGL 2。所有檔案均使用相對路徑，可直接以 GitHub Pages 的分支根目錄部署。模型配置與可見性可用 `node scripts/geometry-smoke.mjs` 檢查。
+開啟 [http://localhost:8000](http://localhost:8000)。網站使用 WebGL 2。所有檔案均使用相對路徑，可直接以 GitHub Pages 的分支根目錄部署。模型配置與可見性可用 `node scripts/geometry-smoke.mjs` 檢查。修改來源後，執行 `node scripts/build-release.mjs` 更新部署用的版本化程式檔。
 
 ## 設計參考
 

@@ -9,6 +9,7 @@ const ctx = new Proxy({}, {
   get: (_, key) => key === 'createLinearGradient' ? () => gradient : () => {},
 });
 globalThis.document = {
+  baseURI: new URL('../index.html', import.meta.url).href,
   createElement: () => ({ getContext: () => ctx }),
   createElementNS: () => ({ addEventListener() {}, removeEventListener() {} }),
 };
