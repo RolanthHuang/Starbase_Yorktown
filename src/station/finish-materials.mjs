@@ -1,0 +1,149 @@
+import * as THREE from '../../vendor/three.module.js';
+
+function surface(size, paint, aniso) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  paint(ctx);
+  const map = new THREE.CanvasTexture(canvas);
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = aniso;
+  return map;
+}
+
+function windowAtlas(aniso) {
+  const size = 512;
+  const cell = 64;
+  const emit = (ctx) => {
+    ctx.fillStyle = '#050b13';
+    ctx.fillRect(0, 0, size, size);
+    for (let floor = 0; floor < 8; floor++) {
+      for (let bay = 0; bay < 8; bay++) {
+        const unit = (floor * 37 + bay * 13 + floor * bay * 7) % 29;
+        const x = bay * cell, y = floor * cell;
+        const lit = unit < 18 && bay !== (floor * 3) % 8;
+        if (!lit) continue;
+        const glow = ctx.createLinearGradient(x, y + 7, x, y + 52);
+        glow.addColorStop(0, unit % 4 === 0 ? '#8bbac2' : '#e5b371');
+        glow.addColorStop(0.55, unit % 4 === 0 ? '#7299a6' : '#b87441');
+        glow.addColorStop(1, '#393740');
+        ctx.fillStyle = glow;
+        ctx.fillRect(x + 6, y + 7, 50, 45);
+        ctx.fillStyle = '#17202a';
+        ctx.fillRect(x + 25, y + 32 + unit % 10, 19, 20 - unit % 10);
+        ctx.fillRect(x + 43, y + 42, 10, 10);
+        ctx.fillRect(x + 29, y + 7, 3, 45);
+        ctx.fillStyle = unit % 4 === 0 ? '#b5e2e8' : '#ffe2a6';
+        ctx.fillRect(x + 9, y + 9, 12 + unit % 14, 2);
+      }
+    }
+  };
+  const emissiveMap = surface(size, emit, aniso);
+  const map = surface(size, (ctx) => {
+    ctx.fillStyle = '#8ea0aa';
+    ctx.fillRect(0, 0, size, size);
+    for (let floor = 0; floor < 8; floor++) {
+      for (let bay = 0; bay < 8; bay++) {
+        const x = bay * cell, y = floor * cell;
+        ctx.fillStyle = '#394d60';
+        ctx.fillRect(x + 4, y + 5, 54, 49);
+        ctx.fillStyle = '#58778a';
+        ctx.fillRect(x + 7, y + 7, 49, 34);
+        ctx.fillStyle = '#294759';
+        ctx.fillRect(x + 7, y + 36, 49, 16);
+        ctx.fillStyle = '#b3c0c4';
+        ctx.fillRect(x + 28, y + 5, 3, 49);
+        ctx.fillRect(x + 1, y + 57, cell - 2, 4);
+        ctx.fillStyle = '#526879';
+        ctx.fillRect(x + 2, y + 61, cell - 2, 2);
+      }
+    }
+  }, aniso);
+  return { map, emissiveMap };
+}
+
+function utilityTextures(aniso) {
+  const solar = surface(256, (ctx) => {
+    ctx.fillStyle = '#294c70';
+    ctx.fillRect(0, 0, 256, 256);
+    for (let row = 0; row < 8; row++) {
+      for (let col = 0; col < 4; col++) {
+        const x = col * 64, y = row * 32;
+        ctx.fillStyle = ['#193757', '#224268', '#23365a'][(row * 3 + col * 7 + row * col) % 3];
+        ctx.fillRect(x + 1, y + 1, 62, 30);
+        ctx.fillStyle = '#496687';
+        for (let i = 3; i < 62; i += 5) ctx.fillRect(x + i, y + 2, 1, 28);
+        ctx.fillStyle = '#ac8e66';
+        ctx.fillRect(x + 31, y + 1, 1, 30);
+      }
+    }
+  }, aniso);
+  const vent = surface(128, (ctx) => {
+    ctx.fillStyle = '#192735';
+    ctx.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 128; i += 16) {
+      ctx.fillStyle = '#7d98ae';
+      ctx.fillRect(3, i, 122, 3);
+      ctx.fillStyle = '#3f5267';
+      ctx.fillRect(3, i + 3, 122, 5);
+    }
+    ctx.fillStyle = '#c0b3a0';
+    ctx.fillRect(0, 0, 2, 128);
+    ctx.fillRect(126, 0, 2, 128);
+  }, aniso);
+  const caution = surface(128, (ctx) => {
+    ctx.fillStyle = '#273847';
+    ctx.fillRect(0, 0, 128, 128);
+    ctx.fillStyle = '#e7b770';
+    for (let x = -128; x < 128; x += 64) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + 28, 0);
+      ctx.lineTo(x + 156, 128);
+      ctx.lineTo(x + 128, 128);
+      ctx.fill();
+    }
+  }, aniso);
+  return { solar, vent, caution };
+}
+
+export function createStationFinishes(renderer) {
+  const aniso = Math.max(1, Math.min(8, renderer.capabilities.getMaxAnisotropy() || 1));
+  const windows = windowAtlas(aniso);
+  const textures = utilityTextures(aniso);
+  return {
+    urbanGlass: new THREE.MeshStandardMaterial({
+      ...windows, color: 0xd1e0df, emissive: 0xffdeaa, emissiveIntensity: 0.73, roughness: 0.48,
+      metalness: 0.22, envMapIntensity: 0.8,
+    }),
+    urbanCeramic: new THREE.MeshStandardMaterial({
+      color: 0xc4d3d9, roughness: 0.64, metalness: 0.18, envMapIntensity: 0.78,
+    }),
+    hullPorcelain: new THREE.MeshStandardMaterial({
+      color: 0xb8cbd7, roughness: 0.49, metalness: 0.31, envMapIntensity: 1.02,
+    }),
+    anodizedBlue: new THREE.MeshStandardMaterial({
+      color: 0x647d96, roughness: 0.42, metalness: 0.68, envMapIntensity: 1.03,
+    }),
+    bronzeSeal: new THREE.MeshStandardMaterial({
+      color: 0xb99b70, roughness: 0.42, metalness: 0.63, envMapIntensity: 1,
+    }),
+    hullLouvers: new THREE.MeshStandardMaterial({
+      map: textures.vent, color: 0x8ea6b7, roughness: 0.65, metalness: 0.34,
+    }),
+    solarCell: new THREE.MeshStandardMaterial({
+      map: textures.solar, color: 0xabc5eb, emissive: 0x1b3054, emissiveIntensity: 0.26,
+      roughness: 0.37, metalness: 0.49,
+    }),
+    safetyStripe: new THREE.MeshStandardMaterial({
+      map: textures.caution, color: 0xf1dbb8, roughness: 0.6, metalness: 0.2,
+    }),
+    windowDark: new THREE.MeshStandardMaterial({
+      color: 0x203a50, roughness: 0.28, metalness: 0.36, envMapIntensity: 0.82,
+      emissive: 0x1d4353, emissiveIntensity: 0.24,
+    }),
+    signalAmber: new THREE.MeshBasicMaterial({ color: 0xffc17e }),
+    signalIce: new THREE.MeshBasicMaterial({ color: 0xb4f3fa }),
+  };
+}
