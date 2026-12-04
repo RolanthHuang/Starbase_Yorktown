@@ -1,5 +1,9 @@
 # Starbase Yorktown · Snowflake Sanctuary（雪花星港烏托邦）
 
+## ▶ [**直接開啟 · Live Demo**](https://rolanthhuang.github.io/Starbase_Yorktown/)
+
+[![Open Live Demo](https://img.shields.io/badge/▶_Open_Live_Demo-rolanthhuang.github.io-5cc8ff?style=for-the-badge)](https://rolanthhuang.github.io/Starbase_Yorktown/)
+
 以「Like a snowflake floating in space」為靈感的深空雪花星港。這一版把**所有建築、整個星港表面與外部結構**重新設計並精緻化，建築密度從 232 棟提高到約 **1,150 棟**，同時以實例化、LOD 與自適應解析度維持流暢，可直接部署在 GitHub Pages（不需建置步驟）。
 
 ## 這一版做了什麼
