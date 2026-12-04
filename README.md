@@ -15,14 +15,6 @@
 
 拖曳旋轉視角，滾輪拉近或拉遠。自由滑行用 WASD 移動、Space/C 升降。自動畫質依瀏覽器更新頻率與實際幀時間調整渲染解析度和近景細節。極致畫質保留較遠的幾何細節，流暢畫質使用較低的渲染負荷。實際幀率取決於瀏覽器、視窗和圖形硬體。
 
-## 本機執行
-
-```sh
-python3 -m http.server 8000
-```
-
-開啟 [http://localhost:8000](http://localhost:8000)。網站使用 WebGL 2。所有檔案均使用相對路徑，可直接以 GitHub Pages 的分支根目錄部署。模型配置與可見性可用 `node scripts/geometry-smoke.mjs` 檢查。修改來源後，執行 `node scripts/build-release.mjs` 更新部署用的版本化程式檔。
-
 ## 設計參考
 
 - ISS 的外掛載荷、電力、冷卻與維修軌道配置。[NASA Integrated Truss Structure](https://www.nasa.gov/international-space-station/integrated-truss-structure/)
