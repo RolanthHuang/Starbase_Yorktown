@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YORKTOWN · 雪花星港烏托邦（Snowflake Floating in Space）</title>
+  <link rel="stylesheet" href="./src/style.css" />
+  <link rel="modulepreload" href="./vendor/three.module.js" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cg stroke=%22%23bdf3ff%22 stroke-width=%225%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M32 4v56M8 18l48 28M8 46l48-28%22/%3E%3C/g%3E%3C/svg%3E" />
+</head>
+<body>
+  <canvas id="glCanvas"></canvas>
+  <audio id="bgmAudio" src="Audio/Firstlight.mp3" preload="none" loop></audio>
+  <div id="loader">
+    <div class="loader-card">
+      <div class="flake"></div>
+      <strong>STARBASE YORKTOWN</strong>
+      <span id="loadMsg">載入引擎…</span>
+    </div>
+  </div>
+  <div id="errBanner"></div>
+  <div id="toast"></div>
+  <button id="unhideBtn" class="btn" onclick="document.body.classList.remove('hud-hidden')">顯示介面 (H)</button>
+
+  <header class="top-bar">
+    <div class="glass">
+      <div class="brand">
+        <strong>STARBASE YORKTOWN · SNOWFLAKE SANCTUARY</strong>
+        <small>晶體雪花臂 · 測地線水晶穹頂 · 三軸高密度水岸都會 · 程序化室內光窗</small>
+      </div>
+    </div>
+    <div class="glass">
+      <button id="btnMood"    class="btn">光影：雪花星光 (推薦)</button>
+      <button id="btnGlow"    class="btn">柔和自發光：夢幻</button>
+      <button id="btnQuality" class="btn" title="畫質 (Q)">畫質：自動</button>
+      <button id="btnMusic"   class="btn">配樂：深空大提琴 (新)</button>
+      <button id="btnHud"     class="btn" title="淨空畫面 (H)">淨空 (H)</button>
+    </div>
+  </header>
+
+  <div id="perfBadge">建構雪花星港中...</div>
+
+  <footer class="bottom-dock">
+    <div id="glideTools">
+      <button id="btnAlignArm" class="btn accent">對齊最近環形臂重力 (R)</button>
+      <button id="btnAutoAlign" class="btn active">自動重力對齊：開</button>
+    </div>
+    <div id="captionBar">載入中...</div>
+    <div class="glass cam-strip">
+      <button id="cam_snowflake" class="btn cam-btn" data-cam="snowflake">1 球外雪花全景</button>
+      <button id="cam_atrium"    class="btn cam-btn active" data-cam="atrium">2 球內中庭全景</button>
+      <button id="cam_living"    class="btn cam-btn" data-cam="living">3 居住水岸近景</button>
+      <button id="cam_vertical"  class="btn cam-btn" data-cam="vertical">4 90° 垂直天際線</button>
+      <button id="cam_tour"      class="btn cam-btn" data-cam="tour">5 電影自動巡航</button>
+      <button id="cam_dendrite"  class="btn cam-btn" data-cam="dendrite">6 雪花臂近景</button>
+      <button id="cam_stroll"    class="btn cam-btn" data-cam="stroll">水岸漫步</button>
+      <button id="cam_glide"     class="btn cam-btn" data-cam="glide">F 自由滑行</button>
+    </div>
+  </footer>
+
+  <script type="module" src="./src/app.mjs"></script>
+</body>
+</html>
