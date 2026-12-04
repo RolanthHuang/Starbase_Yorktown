@@ -148,11 +148,11 @@ const HORN_CALLS = [
 export class CinematicScoreController {
   constructor(legacyAudioEl) {
     this.legacyAudio = legacyAudioEl;
-    // Modes: 'cello' (New Deep-Space Cello Score) | 'firstlight' (Legacy MP3) | 'muted'
+    // Modes: 'cello' (procedural deep-space cello score) | 'muted'
     this.mode = 'cello';
     try {
       const saved = localStorage.getItem(TRACK_KEY);
-      if (saved === 'cello' || saved === 'firstlight' || saved === 'muted') this.mode = saved;
+      if (saved === 'cello' || saved === 'muted') this.mode = saved;
     } catch (_e) {}
 
     this.started = false;
@@ -182,14 +182,12 @@ export class CinematicScoreController {
         if (this.legacyAudio) this.legacyAudio.pause();
       } else if (this.started) {
         if (this.mode === 'cello' && this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
-        if (this.mode === 'firstlight' && this.legacyAudio) this.legacyAudio.play().catch(() => {});
       }
     });
   }
 
   getLabel() {
     if (this.mode === 'cello') return '配樂：深空大提琴 (新)';
-    if (this.mode === 'firstlight') return '配樂：Firstlight (原曲)';
     return '配樂：靜音';
   }
 
@@ -204,7 +202,7 @@ export class CinematicScoreController {
 
   cycleMode() {
     this.started = true;
-    this.mode = this.mode === 'cello' ? 'firstlight' : this.mode === 'firstlight' ? 'muted' : 'cello';
+    this.mode = this.mode === 'cello' ? 'muted' : 'cello';
     try { localStorage.setItem(TRACK_KEY, this.mode); } catch (_e) {}
     this._applyMode();
     return this.getLabel();
@@ -222,12 +220,6 @@ export class CinematicScoreController {
       if (!this.timerId) {
         this.nextBeatTime = now + 0.12;
         this.timerId = setInterval(() => this._scheduler(), 120);
-      }
-    } else if (this.mode === 'firstlight') {
-      this._silenceSynth();
-      if (this.legacyAudio) {
-        this.legacyAudio.muted = false;
-        this.legacyAudio.play().catch(() => {});
       }
     } else {
       this._silenceSynth();
