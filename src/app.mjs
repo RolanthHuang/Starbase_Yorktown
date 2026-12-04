@@ -12,7 +12,7 @@ const qualityLabels = ['流暢', '精緻', '極致'];
 const pixelBudgets = [
   { dpr: 1.0, pixels: 920000 },
   { dpr: 1.35, pixels: 2400000 },
-  { dpr: 2.0, pixels: 5600000 },
+  { dpr: 2.0, pixels: 7300000 },
 ];
 
 function showError(message) {
@@ -24,25 +24,25 @@ function showError(message) {
 const LIGHT_MOODS = [
   {
     id: 'snowflake',
-    label: '雪花星光 (推薦)',
+    label: '雪花星光',
     elev: 0.46, azim: 0.72,
-    sunHex: 0xf4faff, sunInt: 2.35,
-    hemiSky: 0xd4f1ff, hemiGnd: 0x7a96ab, hemiInt: 1.08,
-    fillHex: 0x9fe6ff, fillInt: 0.85,
-    fogHex: 0x16324d, fogDens: 0.00085,
-    exp: 1.12,
-    glassEm: 0.96, cladEm: 0.09, deckEm: 0.48, haloMult: 1.05,
+    sunHex: 0xf9f7f1, sunInt: 1.83,
+    hemiSky: 0xc6def0, hemiGnd: 0x6b778b, hemiInt: 0.72,
+    fillHex: 0x93d5f0, fillInt: 0.47,
+    fogHex: 0x142a3e, fogDens: 0.00077,
+    exp: 0.95,
+    glassEm: 0.97, cladEm: 0.065, deckEm: 0.38, haloMult: 1.0,
     domeZenith: 0x1b527d, domeHorizon: 0x8be0f5, coronaHex: 0x9beaff, beamOpacity: 0.044,
   },
   {
     id: 'dawn',
     label: '晨光烏托邦',
     elev: 0.24, azim: 0.30,
-    sunHex: 0xffe2bc, sunInt: 2.55,
-    hemiSky: 0xc2e2f7, hemiGnd: 0x877768, hemiInt: 1.02,
-    fillHex: 0x9ed8f5, fillInt: 0.78,
+    sunHex: 0xffe2bc, sunInt: 2.18,
+    hemiSky: 0xc2e2f7, hemiGnd: 0x877768, hemiInt: 0.71,
+    fillHex: 0x9ed8f5, fillInt: 0.50,
     fogHex: 0x223850, fogDens: 0.00095,
-    exp: 1.14,
+    exp: 0.98,
     glassEm: 1.02, cladEm: 0.07, deckEm: 0.52, haloMult: 1.0,
     domeZenith: 0x24496e, domeHorizon: 0xb0d9e8, coronaHex: 0xffdeb0, beamOpacity: 0.056,
   },
@@ -50,11 +50,11 @@ const LIGHT_MOODS = [
     id: 'nocturne',
     label: '深空星雲夜',
     elev: 0.16, azim: 2.35,
-    sunHex: 0xaadfff, sunInt: 1.35,
-    hemiSky: 0x5288b5, hemiGnd: 0x273a4f, hemiInt: 0.85,
-    fillHex: 0x7ccfff, fillInt: 0.72,
+    sunHex: 0xaadfff, sunInt: 1.18,
+    hemiSky: 0x5288b5, hemiGnd: 0x273a4f, hemiInt: 0.59,
+    fillHex: 0x7ccfff, fillInt: 0.42,
     fogHex: 0x0b1a2e, fogDens: 0.00092,
-    exp: 1.10,
+    exp: 0.92,
     glassEm: 1.62, cladEm: 0.14, deckEm: 0.92, haloMult: 1.48,
     domeZenith: 0x0d2644, domeHorizon: 0x4ea3cc, coronaHex: 0x76ddff, beamOpacity: 0.032,
   },
@@ -144,7 +144,11 @@ export function bootSnowflakeSanctuary() {
     const dpr = Math.max(0.43, limit * state.scale);
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
+    const aspect = w / h;
+    if (camera.aspect !== aspect) {
+      camera.aspect = aspect;
+      if (rig.mode === 'orbit' && rig.autoDrift && rig.activePreset === 'snowflake') rig.applyPreset('snowflake');
+    }
     camera.updateProjectionMatrix();
     forceDetail = true;
   };
@@ -260,7 +264,7 @@ export function bootSnowflakeSanctuary() {
   $('btnMood').onclick = () => { music.onFirstGesture(); applyMood((moodIdx + 1) % LIGHT_MOODS.length); };
   $('btnGlow').onclick = () => {
     dreamyGlow = !dreamyGlow;
-    $('btnGlow').textContent = dreamyGlow ? '柔和自發光：夢幻' : '柔和自發光：清透';
+    $('btnGlow').textContent = dreamyGlow ? '自發光：柔霧' : '自發光：清透';
     applyMood(moodIdx);
   };
   $('btnMusic').onclick = () => { $('btnMusic').textContent = music.cycleMode(); };
@@ -268,7 +272,7 @@ export function bootSnowflakeSanctuary() {
 
   // Start inside the luminous Atrium, with 1-click access to Exterior Snowflake & Cinematic Auto-Tour!
   const requestedView = params.get('view');
-  const firstView = Object.hasOwn(PRESETS, requestedView) ? requestedView : 'atrium';
+  const firstView = Object.hasOwn(PRESETS, requestedView) ? requestedView : 'snowflake';
   rig.applyPreset(firstView, true);
   setActiveCamUI(firstView, PRESETS[firstView].desc);
   $('btnMusic').textContent = music.getLabel();
@@ -320,12 +324,13 @@ export function bootSnowflakeSanctuary() {
   const badge = $('perfBadge');
   Object.assign(badge.dataset, world.counts);
   let prev;
+  let targetFPS = 60;
   let frames = 0, slowFrames = 0, fpsT0 = 0, elapsed = 0;
 
   function adapt(fps, slowFraction) {
     if (state.mode !== 'auto') return;
-    const slow = fps < 55 || slowFraction > 0.30;
-    const healthy = fps >= 58 && slowFraction < 0.10;
+    const slow = fps < targetFPS - 5 || slowFraction > 0.30;
+    const healthy = fps >= targetFPS - 2 && slowFraction < 0.10;
     state.goodWindows = healthy ? state.goodWindows + 1 : 0;
     state.badWindows = slow ? state.badWindows + 1 : 0;
     if (state.badWindows >= 2) {
@@ -382,7 +387,7 @@ export function bootSnowflakeSanctuary() {
     }
 
     frames++;
-    if (frameMs > 22) slowFrames++;
+    if (frameMs > Math.max(22, 1260 / targetFPS)) slowFrames++;
     if (now - fpsT0 >= 1050) {
       const fps = Math.round(frames * 1000 / (now - fpsT0));
       const info = renderer.info.render;
@@ -397,7 +402,26 @@ export function bootSnowflakeSanctuary() {
       fpsT0 = now;
     }
   }
-  requestAnimationFrame(loop);
+
+  // Calibrate against the browser's available animation cadence before drawing the world.
+  const idleFrames = [];
+  let lastIdle;
+  function calibrate(now) {
+    if (lastIdle !== undefined) idleFrames.push(now - lastIdle);
+    lastIdle = now;
+    if (idleFrames.length < 18) {
+      requestAnimationFrame(calibrate);
+      return;
+    }
+    idleFrames.sort((a, b) => a - b);
+    const fast = idleFrames[4], typical = idleFrames[9], slow = idleFrames[13];
+    const measured = Math.round(1000 / typical);
+    if (measured >= 30 && measured < 60 && slow - fast < 2.6) targetFPS = measured;
+    badge.dataset.browserHz = String(measured);
+    badge.dataset.targetFps = String(targetFPS);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(calibrate);
 }
 
 if (typeof window !== 'undefined' && !window.__YORKTOWN_SNOWFLAKE_OFFLINE__) {

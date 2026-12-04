@@ -270,8 +270,8 @@ function buildSnowflakeDome(scene, mats, sunDir, haloGroup) {
   group.add(nodeMesh, nodeGlowMesh);
 
   // Three Luminous Structural Meridian Arches + Glowing Ice-Cyan Rim Piping
-  const archGeo = new THREE.TorusGeometry(SPHERE_R - 1.2, 2.8, 10, 96);
-  const archGlowGeo = new THREE.TorusGeometry(SPHERE_R + 1.8, 0.65, 6, 96);
+  const archGeo = new THREE.TorusGeometry(SPHERE_R - 1.2, 1.84, 10, 112);
+  const archGlowGeo = new THREE.TorusGeometry(SPHERE_R + 1.1, 0.34, 6, 112);
   for (const rot of [[0, 0, 0], [0, Math.PI / 2, 0], [Math.PI / 2, 0, 0]]) {
     const arch = new THREE.Mesh(archGeo, mats.ivoryClad);
     arch.rotation.set(...rot);

@@ -12,9 +12,9 @@ const finishes = {
 };
 
 const quality = [
-  { range: 29, triangles: 26000, threshold: 60, interval: 100 },
-  { range: 55, triangles: 79000, threshold: 43, interval: 82 },
-  { range: 108, triangles: 238000, threshold: 31, interval: 65 },
+  { range: 29, triangles: 26000, threshold: 60, skyline: 109, interval: 100 },
+  { range: 55, triangles: 79000, threshold: 43, skyline: 84, interval: 82 },
+  { range: 108, triangles: 238000, threshold: 31, skyline: 56, interval: 65 },
 ];
 
 const colorPalettes = Object.fromEntries(Object.entries(finishes).map(([key, palette]) => [
@@ -57,6 +57,14 @@ function addShadowProxies(group, plotsByType) {
   for (const geo of pieces) geo.dispose();
 }
 
+function skylinePrototype(far) {
+  const ceramic = ['urbanCeramic', 'champagneStone', 'anodizedBlue']
+    .map((key) => far[key]).filter(Boolean);
+  const distant = { urbanCeramic: mergeGeometries(ceramic) };
+  if (far.urbanGlass) distant.urbanGlass = far.urbanGlass;
+  return distant;
+}
+
 export function renderBuildingPopulation(parent, mats, kits, plotsByType) {
   const groups = [];
   const root = new THREE.Group();
@@ -71,8 +79,9 @@ export function renderBuildingPopulation(parent, mats, kits, plotsByType) {
     const dimensions = buildingBounds(prototype);
     const shell = dimensions.getBoundingSphere(new THREE.Sphere());
     let nearCost = 0;
-    const meshes = ['far', 'near'].map((level) =>
-      Object.entries(prototype[level]).map(([key, geo]) => {
+    const distant = skylinePrototype(prototype.far);
+    const meshes = ['distant', 'far', 'near'].map((level) =>
+      Object.entries(level === 'distant' ? distant : prototype[level]).map(([key, geo]) => {
         if (level === 'near') nearCost += (geo.index?.count || geo.attributes.position.count) / 3;
         const mesh = new THREE.InstancedMesh(geo, mats[key], list.length);
         mesh.name = type + '/' + level + '/' + key;
@@ -129,10 +138,11 @@ export function renderBuildingPopulation(parent, mats, kits, plotsByType) {
         const distance = viewport.subVectors(plot.center, camera.position).length();
         const radius = plot.sphere.radius;
         const depth = Math.max(camera.near, distance - radius);
-        plot.level = 0;
-        stats.visible++;
-        const hysteresis = plot.previous === 1 ? 1.12 : 1;
         const projected = 2 * radius * pixelScale / Math.max(distance, 1);
+        const distantLimit = preset.skyline * (plot.previous === 0 ? 1.12 : 1);
+        plot.level = depth > 59 && projected < distantLimit ? 0 : 1;
+        stats.visible++;
+        const hysteresis = plot.previous === 2 ? 1.12 : 1;
         if (depth < preset.range * hysteresis && projected * hysteresis > preset.threshold) {
           plot.priority = projected / Math.max(7, depth + 10);
           candidates.push(plot);
@@ -143,7 +153,7 @@ export function renderBuildingPopulation(parent, mats, kits, plotsByType) {
     candidates.sort((a, b) => b.priority - a.priority);
     for (const plot of candidates) {
       if (stats.nearTriangles + plot.cost > preset.triangles && depthFrom(camera, plot) > 13) continue;
-      plot.level = 1;
+      plot.level = 2;
       stats.nearTriangles += plot.cost;
       stats.detailed++;
     }

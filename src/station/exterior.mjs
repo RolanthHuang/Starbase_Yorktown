@@ -114,7 +114,7 @@ function buildRadiatorAssembly(batch, fine, normal, center, index) {
     for (let module = 0; module < 3; module++) {
       const x = direction * (15 + module * 5.25);
       const y = 2.2 + module * 0.42;
-      const mat = index % 3 === 0 ? 'hullPorcelain' : 'solarCell';
+      const mat = index % 3 === 0 ? 'radiatorSkin' : 'solarCell';
       batch.add('anodizedBlue', 'box', at(x, y, 0), 5.0, 0.53, 19, orientation);
       batch.add(mat, 'box', at(x, y + 0.34, 0), 4.72, 0.18, 18.05, orientation);
       batch.beam('hullPorcelain', at(x, y + 0.46, -8.7), at(x, y + 0.46, 8.7), 0.16);

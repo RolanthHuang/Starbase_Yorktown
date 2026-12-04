@@ -6,11 +6,12 @@ export const PRESETS = {
   snowflake: {
     label: '1 球外雪花全景',
     desc: '深空軌道 · 透過晶體穹頂看見三座環城，六座泊口構成雪花輪廓',
-    pos: new THREE.Vector3(315.0, 148.0, 420.0),
-    target: new THREE.Vector3(0.0, 0.0, 0.0),
-    up: new THREE.Vector3(0, 1, 0),
-    fov: 48,
-    driftSpeed: 0.065,
+    compute(aspect) {
+      const fit = Math.max(1, 1.13 / Math.max(0.35, aspect));
+      const pos = new THREE.Vector3(477, 232, 646).multiplyScalar(fit);
+      return { pos, target: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0), fov: 51, driftSpeed: 0.032 };
+    },
+    driftSpeed: 0.032,
   },
   hull: {
     label: '6 外殼近觀',
@@ -131,7 +132,7 @@ export class SereneCameraRig {
     this.activePreset = key;
     this.autoDrift = true;
     this.dragVelX = 0; this.dragVelY = 0;
-    const data = p.compute ? p.compute() : p;
+    const data = p.compute ? p.compute(this.camera.aspect) : p;
     this.dstPos.copy(data.pos);
     this.dstTarget.copy(data.target);
     this.dstUp.copy(data.up).normalize();

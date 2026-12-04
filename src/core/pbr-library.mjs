@@ -462,6 +462,17 @@ function makeUtopianBoulevardTextures(maxAniso) {
   wg.addColorStop(0.5, '#49a4b1');
   wg.addColorStop(1.0, '#236676');
   ctx.fillStyle = wg; ctx.fillRect(474, 0, 76, H);
+  for (let i = 0; i < 138; i++) {
+    const y = (i * 127 + (i % 9) * 11) % H;
+    const x = 479 + ((i * 83) % 54);
+    const length = 9 + (i * 17) % 33;
+    ctx.strokeStyle = i % 4 === 0 ? 'rgba(219,244,242,0.20)' : 'rgba(21,88,108,0.21)';
+    ctx.lineWidth = i % 3 === 0 ? 1.0 : 0.6;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + length * 0.35, y + (i % 7) - 3, Math.min(548, x + length), y + 2);
+    ctx.stroke();
+  }
   ctx.fillStyle = '#f2f7f9';
   ctx.fillRect(470, 0, 4, H); ctx.fillRect(550, 0, 4, H);
 

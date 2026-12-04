@@ -188,7 +188,7 @@ export class CinematicScoreController {
   }
 
   getLabel() {
-    if (this.mode === 'cello') return '配樂：深空大提琴 (新)';
+    if (this.mode === 'cello') return '配樂：深空大提琴';
     if (this.mode === 'firstlight') return '配樂：Firstlight (原曲)';
     return '配樂：靜音';
   }

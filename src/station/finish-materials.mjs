@@ -105,7 +105,58 @@ function utilityTextures(aniso) {
       ctx.fill();
     }
   }, aniso);
-  return { solar, vent, caution };
+  const enamel = surface(512, (ctx) => {
+    ctx.fillStyle = '#8496a7';
+    ctx.fillRect(0, 0, 512, 512);
+    for (let row = 0; row < 2; row++) {
+      for (let col = 0; col < 2; col++) {
+        const x = col * 256, y = row * 256;
+        const tone = ['#c1ced6', '#d5dce1', '#c9d4dc', '#bbc9d3'][row * 2 + col];
+        ctx.fillStyle = tone;
+        ctx.fillRect(x + 4, y + 4, 248, 247);
+        ctx.strokeStyle = 'rgba(241,247,249,0.72)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 5, y + 5, 245, 243);
+        ctx.strokeStyle = 'rgba(53,72,91,0.27)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x + 9, y + 9, 237, 235);
+        for (const [u, v] of [[15, 15], [240, 15], [15, 238], [240, 238]]) {
+          ctx.beginPath();
+          ctx.arc(x + u, y + v, 2.6, 0, Math.PI * 2);
+          ctx.fillStyle = '#6b8095';
+          ctx.fill();
+          ctx.fillStyle = '#eff7f6';
+          ctx.fillRect(x + u - 1, y + v - 1.8, 2.7, 1);
+        }
+        ctx.fillStyle = 'rgba(48,72,88,0.17)';
+        ctx.fillRect(x + 18, y + 223, 27, 2);
+        ctx.fillRect(x + 18, y + 230, 15, 1.4);
+      }
+    }
+    for (let p = 0; p < 6800; p++) {
+      const x = (p * 157 + Math.floor(p / 13) * 83) % 512;
+      const y = (p * 79 + Math.floor(p / 7) * 37) % 512;
+      ctx.fillStyle = p % 2 ? 'rgba(40,57,68,0.043)' : 'rgba(255,255,255,0.075)';
+      ctx.fillRect(x, y, 1 + (p % 4 === 0 ? 1 : 0), 1);
+    }
+  }, aniso);
+  const radiator = surface(256, (ctx) => {
+    ctx.fillStyle = '#778e9e';
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 8; i++) {
+      const x = i * 32 + 2;
+      ctx.fillStyle = i % 2 ? '#c0cbd1' : '#b9c7d1';
+      ctx.fillRect(x, 3, 28, 250);
+      ctx.fillStyle = '#879eae';
+      ctx.fillRect(x + 3, 5, 1, 246);
+      ctx.fillRect(x + 23, 5, 2, 246);
+      ctx.fillStyle = '#dce6ea';
+      ctx.fillRect(x + 5, 5, 1.2, 246);
+    }
+    ctx.fillStyle = '#7890a3';
+    for (let j = 0; j < 5; j++) ctx.fillRect(3, 4 + j * 61, 250, 3);
+  }, aniso);
+  return { solar, vent, caution, enamel, radiator };
 }
 
 export function createStationFinishes(renderer) {
@@ -121,10 +172,13 @@ export function createStationFinishes(renderer) {
       color: 0xc4d3d9, roughness: 0.64, metalness: 0.18, envMapIntensity: 0.78,
     }),
     hullPorcelain: new THREE.MeshStandardMaterial({
-      color: 0xb8cbd7, roughness: 0.49, metalness: 0.31, envMapIntensity: 1.02,
+      map: textures.enamel, color: 0xd7e0e4, roughness: 0.56, metalness: 0.30, envMapIntensity: 0.98,
     }),
     anodizedBlue: new THREE.MeshStandardMaterial({
       color: 0x647d96, roughness: 0.42, metalness: 0.68, envMapIntensity: 1.03,
+    }),
+    radiatorSkin: new THREE.MeshStandardMaterial({
+      map: textures.radiator, color: 0xc0ced9, roughness: 0.46, metalness: 0.55, envMapIntensity: 1.03,
     }),
     bronzeSeal: new THREE.MeshStandardMaterial({
       color: 0xb99b70, roughness: 0.42, metalness: 0.63, envMapIntensity: 1,

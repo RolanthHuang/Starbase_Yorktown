@@ -108,6 +108,8 @@ body.hud-hidden .top-bar, body.hud-hidden .bottom-dock, body.hud-hidden #perfBad
   .brand { padding: 6px 10px; }
   .brand strong { font-size: 12px; }
   .brand small { font-size: 9px; }
+  .settings { width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .settings .btn { flex: none; white-space: nowrap; }
   .bottom-dock { bottom: max(9px, env(safe-area-inset-bottom)); }
   .glass { gap: 4px; padding: 6px; }
   .btn { min-height: 29px; }
