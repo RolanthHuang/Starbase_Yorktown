@@ -121,7 +121,7 @@ export function bootSnowflakeSanctuary() {
   renderer.shadowMap.needsUpdate = true;
 
   const rig = new SereneCameraRig(camera);
-  const music = new CinematicScoreController($('bgmAudio'));
+  const music = new CinematicScoreController();
 
   let moodIdx = 0;
   let dreamyGlow = true;
